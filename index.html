@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spin Wheels</title>
+<meta name="claude:search" content="A playful spinner app with several customizable prize wheels on one screen. Spin one wheel or all together, edit the choices, add or remove wheels. Like a spin-the-wheel decision maker or random picker for kids, games and classroom use.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b2250">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spin Wheels">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#fff7e6;--card:#ffffff;--ink:#2b2250;--mute:#6b638f;--line:#e7dcc3;--accent:#ff4f7b;--accent-ink:#fff;--shadow:#2b225033;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1533;--card:#262047;--ink:#f5f0ff;--mute:#b3a9d9;--line:#3d3566;--accent:#ff6b93;--accent-ink:#1a1533;--shadow:#00000066}}
+:root[data-theme="dark"]{--bg:#1a1533;--card:#262047;--ink:#f5f0ff;--mute:#b3a9d9;--line:#3d3566;--accent:#ff6b93;--accent-ink:#1a1533;--shadow:#00000066}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:20px clamp(14px,4vw,40px)}
+h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:800;letter-spacing:-.5px}
+.bar{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 18px;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+button:active{transform:translateY(3px);box-shadow:none}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.main{background:var(--accent);color:var(--accent-ink)}
+button:disabled{opacity:.5;cursor:wait}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;padding:0 clamp(14px,4vw,40px) 40px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:24px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 6px 0 var(--ink)}
+.top{display:flex;width:100%;gap:8px;align-items:center}
+.title{flex:1;min-width:0;font:inherit;font-weight:800;font-size:22px;color:var(--ink);background:transparent;border:0;border-bottom:2px dashed var(--line);padding:2px 0}
+.del{padding:2px 12px;box-shadow:none;border-width:2px;color:var(--mute);border-color:var(--line)}
+.stage{position:relative;width:min(100%,300px);aspect-ratio:1}
+.stage canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 8px 20px var(--shadow)}
+.pin{position:absolute;left:50%;top:-6px;width:30px;height:36px;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 2px 2px var(--shadow))}
+.hub{position:absolute;inset:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--card);border:4px solid var(--ink);z-index:1;pointer-events:none}
+.result{min-height:2.4em;font-size:26px;font-weight:800;text-align:center;color:var(--accent);word-break:break-word}
+details{width:100%}
+summary{cursor:pointer;color:var(--mute);font-weight:700}
+textarea{width:100%;min-height:110px;margin-top:8px;font:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}
+.hint{margin:4px 0 0;color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){.stage canvas{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Spin Wheels</h1>
+  <div class="bar">
+    <button class="main" id="all">Spin all</button>
+    <button id="add">Add wheel</button>
+  </div>
+</header>
+<main id="wheels"></main>
+
+<script>
+(function(){
+var COLORS=["#ff4f7b","#ffb400","#2ec4b6","#7b5cff","#ff7a3d","#3a9bff","#7ed957","#e04fd1"];
+var PRESETS=[
+ {title:"Pick a colour",items:["Red","Blue","Green","Yellow","Purple","Orange"]},
+ {title:"Roll a number",items:["1","2","3","4","5","6"]},
+ {title:"Today’s chore",items:["Tidy toys","Set the table","Water plants","Read 10 minutes","Help cook","Free pass!"]},
+ {title:"Snack time",items:["Apple","Banana","Popcorn","Cheese","Yoghurt","Nuts"]}
+];
+var wheels=PRESETS.map(function(p,i){return {id:i,title:p.title,items:p.items.slice(),rot:0,spinning:false}});
+var nextId=PRESETS.length;
+var root=document.getElementById("wheels");
+
+function draw(w){
+  var c=w.canvas,x=c.getContext("2d"),S=c.width,r=S/2,n=w.items.length||1,seg=2*Math.PI/n;
+  x.clearRect(0,0,S,S);
+  for(var i=0;i<n;i++){
+    var a=-Math.PI/2+i*seg;
+    x.beginPath();x.moveTo(r,r);x.arc(r,r,r-4,a,a+seg);x.closePath();
+    x.fillStyle=COLORS[i%COLORS.length];x.fill();
+    x.lineWidth=3;x.strokeStyle="#fff";x.stroke();
+    if(!w.items.length)continue;
+    x.save();x.translate(r,r);x.rotate(a+seg/2);
+    x.fillStyle="#fff";x.textAlign="right";x.textBaseline="middle";
+    var fs=Math.max(18,Math.min(38,260/Math.sqrt(n)/1.4));
+    x.font="800 "+fs+"px 'Baloo 2',system-ui,sans-serif";
+    x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=4;
+    var t=w.items[i];if(t.length>13)t=t.slice(0,12)+"…";
+    x.fillText(t,r-34,0);x.restore();
+  }
+  x.lineWidth=6;x.strokeStyle="#2b2250";x.beginPath();x.arc(r,r,r-3,0,7);x.stroke();
+}
+
+function spin(w){
+  if(w.spinning||!w.items.length)return Promise.resolve();
+  w.spinning=true;w.btn.disabled=true;w.out.textContent="…";
+  var n=w.items.length,seg=360/n;
+  var target=Math.random()*360;
+  var turns=360*(5+Math.floor(Math.random()*3));
+  var cur=w.rot%360;
+  w.rot=w.rot-cur+turns+target;
+  var ms=3800+Math.random()*900;
+  w.canvas.style.transition="transform "+ms+"ms cubic-bezier(.15,.7,.1,1)";
+  w.canvas.style.transform="rotate("+w.rot+"deg)";
+  return new Promise(function(res){
+    setTimeout(function(){
+      var idx=Math.floor(((360-(w.rot%360))%360)/seg)%n;
+      w.out.textContent=w.items[idx];
+      w.spinning=false;w.btn.disabled=false;res();
+    },ms+60);
+  });
+}
+
+function build(w){
+  var card=document.createElement("section");card.className="card";
+  card.innerHTML=
+   '<div class="top"><input class="title" aria-label="Wheel name" maxlength="30"><button class="del" aria-label="Remove wheel" title="Remove wheel">✕</button></div>'+
+   '<div class="stage"><svg class="pin" viewBox="0 0 30 36"><path d="M15 36 3 10a13 13 0 1 1 24 0z" fill="#2b2250"/><circle cx="15" cy="12" r="5" fill="#fff"/></svg><canvas width="600" height="600"></canvas><div class="hub"></div></div>'+
+   '<div class="result" aria-live="polite">Ready!</div>'+
+   '<button class="main spin">Spin</button>'+
+   '<details><summary>Edit choices</summary><textarea aria-label="Choices, one per line"></textarea><p class="hint">One choice per line.</p></details>';
+  w.card=card;w.canvas=card.querySelector("canvas");w.out=card.querySelector(".result");w.btn=card.querySelector(".spin");
+  var ti=card.querySelector(".title"),ta=card.querySelector("textarea");
+  ti.value=w.title;ta.value=w.items.join("\n");
+  ti.oninput=function(){w.title=ti.value};
+  ta.oninput=function(){
+    w.items=ta.value.split("\n").map(function(s){return s.trim()}).filter(Boolean).slice(0,24);
+    draw(w);w.out.textContent="Ready!";
+  };
+  w.btn.onclick=function(){spin(w)};
+  w.canvas.onclick=function(){spin(w)};
+  card.querySelector(".del").onclick=function(){
+    wheels=wheels.filter(function(o){return o!==w});card.remove();
+  };
+  root.appendChild(card);draw(w);
+}
+
+wheels.forEach(build);
+document.getElementById("add").onclick=function(){
+  var w={id:nextId++,title:"New wheel",items:["Yes","No","Maybe","Ask again"],rot:0,spinning:false};
+  wheels.push(w);build(w);w.card.scrollIntoView({behavior:"smooth",block:"center"});
+};
+document.getElementById("all").onclick=function(){
+  var b=this;b.disabled=true;
+  Promise.all(wheels.map(function(w,i){return new Promise(function(r){setTimeout(r,i*250)}).then(function(){return spin(w)})}))
+   .then(function(){b.disabled=false});
+};
+})();
+</script>
+</body>
+</html>
