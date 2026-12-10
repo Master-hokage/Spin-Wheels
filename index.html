@@ -65,6 +65,8 @@ summary{cursor:pointer;color:var(--mute);font-weight:700}
 .card.fs .spin{font-size:26px;padding:10px 44px}
 .card.fs details,.card.fs .del{display:none}
 .hint{margin:4px 0 0;color:var(--mute);font-size:14px}
+#saved{margin:0;align-self:center;font-weight:700}
+.empty{grid-column:1/-1;text-align:center;margin:24px 0;font-size:18px}
 .pin{transform-origin:50% 25%}
 .stage.spinning canvas{animation:glow .7s ease-in-out infinite}
 @keyframes glow{0%,100%{box-shadow:0 8px 20px var(--shadow)}50%{box-shadow:0 0 34px 10px rgba(255,79,123,.55)}}
@@ -87,12 +89,13 @@ summary{cursor:pointer;color:var(--mute);font-weight:700}
 <header>
   <h1>Spin Wheels</h1>
   <div class="bar">
+    <span class="hint" id="saved" role="status"></span>
     <button class="main" id="all">Spin all</button>
     <button id="add">Add wheel</button>
-    <button id="reset">Reset</button>
+    <button id="reset">Clear all</button>
   </div>
 </header>
-<main id="wheels"></main>
+<main id="wheels"><p class="hint empty" id="wempty">No wheels yet. Tap “Add wheel” to make your first one.</p></main>
 <section class="groups">
   <div class="ghead"><h2>Groups</h2><button id="addg">Add group</button></div>
   <p class="hint">A group spins its wheels one after another, in the order listed.</p>
@@ -103,15 +106,9 @@ summary{cursor:pointer;color:var(--mute);font-weight:700}
 <script>
 (function(){
 var COLORS=["#ff4f7b","#ffb400","#2ec4b6","#7b5cff","#ff7a3d","#3a9bff","#7ed957","#e04fd1"];
-var PRESETS=[
- {title:"Pick a colour",items:["Red","Blue","Green","Yellow","Purple","Orange"]},
- {title:"Roll a number",items:["1","2","3","4","5","6"]},
- {title:"Today’s chore",items:["Tidy toys","Set the table","Water plants","Read 10 minutes","Help cook","Free pass!"]},
- {title:"Snack time",items:["Apple","Banana","Popcorn","Cheese","Yoghurt","Nuts"]}
-];
 var KEY="spinwheels:v3",OLD2="spinwheels:v2",OLD="spinwheels:v1";
 var ICON_FS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
-var nextId=0,fresh=false,groups=[];
+var nextId=0,fresh=false,groups=[],storeOK=true;
 var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function norm(arr){
@@ -125,7 +122,7 @@ function norm(arr){
   return out;
 }
 function mk(t,items,id){if(id==null||!isFinite(id))id=nextId;nextId=Math.max(nextId,id+1);return {id:id,title:t,items:norm(items),rot:0,spinning:false}}
-function defaults(){return PRESETS.map(function(p){return mk(p.title,p.items)})}
+function defaults(){return []}
 function valid(o){return o&&typeof o.title==="string"&&Array.isArray(o.items)}
 function load(){
   try{
@@ -141,14 +138,21 @@ function load(){
       var old=localStorage.getItem(OLD2)||localStorage.getItem(OLD);
       if(old){var o=JSON.parse(old);if(Array.isArray(o)&&o.length)a=o}
     }
-    if(a)return a.filter(valid).map(function(o){return mk(o.title,o.items,o.id)});
+    if(a)return a.filter(valid).map(function(o){var w=mk(o.title,o.items,o.id);w.last=typeof o.last==="string"?o.last:"";return w});
   }catch(e){}
   return defaults();
 }
+function snapshot(){return {wheels:wheels.map(function(w){return {id:w.id,title:w.title,last:w.last||"",items:w.items.map(function(i){return {t:i.t,p:i.p}})}}),groups:groups}}
+function setStatus(t){var e=document.getElementById("saved");if(e)e.textContent=t}
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify({wheels:wheels.map(function(w){return {id:w.id,title:w.title,items:w.items.map(function(i){return {t:i.t,p:i.p}})}}),groups:groups}))}catch(e){}
+  try{
+    localStorage.setItem(KEY,JSON.stringify(snapshot()));
+    storeOK=true;setStatus("Saved ✓ "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}));
+  }catch(e){
+    storeOK=false;setStatus("Not saved (your browser is blocking saving)");
+  }
 }
-function defGroups(){return [{name:"Fun pack",ids:wheels.slice(0,3).map(function(w){return w.id})}]}
+function defGroups(){return []}
 function byId(id){return wheels.filter(function(w){return w.id===id})[0]}
 var wheels=load();
 if(!wheels.length)wheels=defaults();
@@ -237,7 +241,7 @@ function fxStep(){
 
 function spin(w){
   if(w.spinning)return Promise.resolve("");
-  if(total(w)<=0){w.out.textContent="Add a percentage";return Promise.resolve("")}
+  if(total(w)<=0){w.out.textContent=w.items.length?"Add a percentage":"Add choices first";return Promise.resolve("")}
   w.spinning=true;w.btn.disabled=true;w.out.textContent="…";w.out.classList.remove("pop");
   var cur=w.rot,cv=w.canvas;
   var turns=360*(5+Math.floor(Math.random()*3)),target=Math.random()*360,ms=3800+Math.random()*900;
@@ -254,7 +258,7 @@ function spin(w){
         w.stage.classList.remove("spinning");
         var it=w.items[pick(w)],txt=it&&it.t?it.t:"(blank)";
         w.out.textContent=txt;void w.out.offsetWidth;w.out.classList.add("pop");
-        flick(w);confetti(w);
+        w.last=txt;flick(w);confetti(w);save();
         w.spinning=false;w.btn.disabled=false;res(txt);
       },ms+60);
     },300);
@@ -262,6 +266,7 @@ function spin(w){
 }
 
 function updTot(w){
+  if(!w.items.length){w.totEl.textContent="Add choices to begin";w.totEl.className="tot warn";return}
   var s=total(w),r=Math.round(s*10)/10,ok=Math.abs(s-100)<0.05;
   w.totEl.textContent=ok?"Total 100%":"Total "+r+"% (scaled to fit)";
   w.totEl.className="tot"+(ok?"":" warn");
@@ -290,9 +295,18 @@ function rows(w){
   updTot(w);
 }
 
+function updEmpty(){document.getElementById("wempty").hidden=wheels.length>0}
+function twoTap(b,label,fn){
+  var t=null;
+  b.onclick=function(){
+    if(!t){b.textContent="Tap again to confirm";t=setTimeout(function(){b.textContent=label;t=null},3000);return}
+    clearTimeout(t);t=null;b.textContent=label;fn();
+  };
+}
 var playing=false;
 function playGroup(g,c){
-  if(playing||!g.ids.length)return;
+  if(playing)return;
+  if(!g.ids.length){c.querySelector(".grecap").textContent="Add a wheel to this group first.";return}
   playing=true;
   var btn=c.querySelector(".gplay"),rc=c.querySelector(".grecap"),res=[],i=0;
   btn.disabled=true;rc.textContent="";
@@ -368,7 +382,7 @@ function build(w){
    '<button class="main spin">Spin</button>'+
    '<details><summary>Edit choices and percentages</summary><div class="rows"></div><div class="tools"><button class="addc">Add choice</button><button class="even">Even split</button><span class="tot"></span></div></details>';
   w.card=card;w.canvas=card.querySelector("canvas");w.out=card.querySelector(".result");w.btn=card.querySelector(".spin");
-  w.rowsBox=card.querySelector(".rows");w.totEl=card.querySelector(".tot");w.fsBtn=card.querySelector(".fsb");w.stage=card.querySelector(".stage");w.pin=card.querySelector(".pin");
+  w.rowsBox=card.querySelector(".rows");w.totEl=card.querySelector(".tot");w.fsBtn=card.querySelector(".fsb");w.stage=card.querySelector(".stage");w.out.textContent=w.last||"Ready!";w.pin=card.querySelector(".pin");
   var ti=card.querySelector(".title");
   ti.value=w.title;
   ti.oninput=function(){w.title=ti.value;save();renderGroups()};
@@ -391,30 +405,30 @@ function build(w){
   w.btn.onclick=function(){spin(w)};
   w.canvas.onclick=function(){spin(w)};
   card.querySelector(".del").onclick=function(){
-    leaveFS(w);wheels=wheels.filter(function(o){return o!==w});card.remove();save();renderGroups();
+    leaveFS(w);wheels=wheels.filter(function(o){return o!==w});card.remove();save();renderGroups();updEmpty();
   };
   root.appendChild(card);rows(w);draw(w);
+  if(!w.items.length)card.querySelector("details").open=true;
 }
 
-wheels.forEach(build);renderGroups();
+wheels.forEach(build);renderGroups();updEmpty();save();
 document.getElementById("addg").onclick=function(){
-  groups.push({name:"New group",ids:wheels.slice(0,2).map(function(w){return w.id})});save();renderGroups();
+  groups.push({name:"New group",ids:[]});save();renderGroups();
 };
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){wheels.forEach(draw)});
 document.getElementById("add").onclick=function(){
-  var w=mk("New wheel",["Yes","No","Maybe","Ask again"]);
-  wheels.push(w);build(w);save();renderGroups();w.card.scrollIntoView({behavior:"smooth",block:"center"});
+  var w=mk("New wheel",[]);
+  wheels.push(w);build(w);save();renderGroups();updEmpty();
+  w.card.scrollIntoView({behavior:"smooth",block:"center"});
+  var t=w.card.querySelector(".title");t.focus();t.select();
 };
-var rb=document.getElementById("reset"),rt=null;
-rb.onclick=function(){
-  if(!rt){
-    rb.textContent="Tap again to reset";
-    rt=setTimeout(function(){rb.textContent="Reset";rt=null},3000);
-    return;
-  }
-  clearTimeout(rt);rt=null;rb.textContent="Reset";
-  exitAll();root.innerHTML="";wheels=defaults();wheels.forEach(build);groups=defGroups();save();renderGroups();
-};
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")save()});
+window.addEventListener("pagehide",save);
+twoTap(document.getElementById("reset"),"Clear all",function(){
+  exitAll();
+  Array.prototype.forEach.call(root.querySelectorAll(".card"),function(c){c.remove()});
+  wheels=[];groups=[];save();renderGroups();updEmpty();
+});
 document.getElementById("all").onclick=function(){
   var b=this;b.disabled=true;
   Promise.all(wheels.map(function(w,i){return new Promise(function(r){setTimeout(r,i*250)}).then(function(){return spin(w)})}))
