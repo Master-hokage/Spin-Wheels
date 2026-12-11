@@ -10,15 +10,15 @@
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2b2250">
+<meta name="theme-color" content="#1e2a5a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Spin Wheels">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
-:root{--bg:#fff7e6;--card:#ffffff;--ink:#2b2250;--mute:#6b638f;--line:#e7dcc3;--accent:#ff4f7b;--accent-ink:#fff;--shadow:#2b225033;
+:root{--bg:#eaf3ff;--card:#ffffff;--ink:#1e2a5a;--mute:#5b6a96;--line:#d3dff5;--accent:#4f46e5;--accent-ink:#fff;--shadow:#1e2a5a33;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1533;--card:#262047;--ink:#f5f0ff;--mute:#b3a9d9;--line:#3d3566;--accent:#ff6b93;--accent-ink:#1a1533;--shadow:#00000066}}
-:root[data-theme="dark"]{--bg:#1a1533;--card:#262047;--ink:#f5f0ff;--mute:#b3a9d9;--line:#3d3566;--accent:#ff6b93;--accent-ink:#1a1533;--shadow:#00000066}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1630;--card:#18224a;--ink:#eaf0ff;--mute:#9db0e0;--line:#2c3a6e;--accent:#8b9bff;--accent-ink:#0e1630;--shadow:#00000066}}
+:root[data-theme="dark"]{--bg:#0e1630;--card:#18224a;--ink:#eaf0ff;--mute:#9db0e0;--line:#2c3a6e;--accent:#8b9bff;--accent-ink:#0e1630;--shadow:#00000066}
 *{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html.lock,html.lock body{overflow:hidden}
@@ -45,8 +45,13 @@ main{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2
 details{width:100%}
 summary{cursor:pointer;color:var(--mute);font-weight:700}
 .rows{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.row{display:flex;align-items:center;gap:6px}
-.sw{width:14px;height:34px;border-radius:6px;flex:none}
+.row{display:grid;grid-template-columns:12px 1fr auto;gap:6px 8px;align-items:center;padding:8px;border:2px solid var(--line);border-radius:14px}
+.sw{grid-row:span 2;align-self:stretch;width:12px;border-radius:6px}
+.mv{display:flex;gap:4px}
+.pcw{display:flex;align-items:center;gap:4px;justify-content:flex-end}
+.rg{width:100%;min-width:0;accent-color:var(--accent)}
+.x:disabled{opacity:.35}
+summary .n{color:var(--accent)}
 .row input{font:inherit;font-size:16px;padding:6px 8px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0}
 .nm{flex:1}
 .pc{width:5.2em}
@@ -56,19 +61,21 @@ summary{cursor:pointer;color:var(--mute);font-weight:700}
 .tools button{padding:4px 14px;box-shadow:none}
 .tot{color:var(--mute);font-size:14px;font-weight:700}
 .tot.warn{color:var(--accent)}
-.card.fs{position:fixed;inset:0;z-index:100;border:0;border-radius:0;box-shadow:none;overflow:auto;justify-content:center;gap:16px;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
+.card.fs{position:fixed;inset:0;z-index:100;border:0;border-radius:0;box-shadow:none;overflow:auto;justify-content:flex-start;gap:16px;--fsx:290px;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
+.card.fs .top{margin-top:auto}
+.card.fs .spin{margin-bottom:auto}
 .card.fs .top{max-width:800px}
-.card.fs .stage{width:min(90vw,calc(100vh - 240px));min-width:220px;max-width:none}
+.card.fs .stage{width:min(90vw,calc(100vh - var(--fsx)));width:min(90vw,calc(100dvh - var(--fsx)));min-width:120px;max-width:none;flex:none}
 .card.fs .pin{width:48px;height:56px;top:-10px}
 .card.fs .hub{width:72px;height:72px;margin:-36px}
-.card.fs .result{font-size:clamp(30px,6vw,56px)}
+.card.fs .result{font-size:clamp(28px,5vw,48px);line-height:1.1;min-height:0}
 .card.fs .spin{font-size:26px;padding:10px 44px}
 .card.fs details,.card.fs .del{display:none}
 .hint{margin:4px 0 0;color:var(--mute);font-size:14px}
 #saved{margin:0;align-self:center;font-weight:700}
 .empty{grid-column:1/-1;text-align:center;margin:24px 0;font-size:18px}
 .pin{transform-origin:50% 25%}
-.stage.spinning::before{content:"";position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 34px 10px rgba(255,79,123,.6);pointer-events:none;animation:glow .8s ease-in-out infinite}
+.stage.spinning::before{content:"";position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 34px 10px rgba(79,70,229,.55);pointer-events:none;animation:glow .8s ease-in-out infinite}
 @keyframes glow{0%,100%{opacity:.25}50%{opacity:1}}
 .result.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
@@ -78,7 +85,8 @@ summary{cursor:pointer;color:var(--mute);font-weight:700}
 #gtxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gbar button{padding:4px 18px;box-shadow:none}
 .grp .card.fs .spin{visibility:hidden}
-.grp .card.fs{padding-bottom:88px}
+.grp .card.fs{padding-bottom:88px;--fsx:370px}
+@media(max-height:520px){.card.fs{gap:8px;--fsx:190px;padding-top:8px;padding-bottom:8px}.card.fs .result{font-size:26px}.card.fs .spin{font-size:20px;padding:6px 30px}.card.fs .title{font-size:18px}.grp .card.fs{--fsx:240px;padding-bottom:70px}}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:200}
 .groups{padding:0 clamp(14px,4vw,40px) 48px}
 .ghead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -118,7 +126,7 @@ summary{cursor:pointer;color:var(--mute);font-weight:700}
 
 <script>
 (function(){
-var COLORS=["#ff4f7b","#ffb400","#2ec4b6","#7b5cff","#ff7a3d","#3a9bff","#7ed957","#e04fd1"];
+var COLORS=["#38bdf8","#22d3ee","#2dd4bf","#818cf8","#a78bfa","#60a5fa","#34d399","#6366f1"];
 var KEY="spinwheels:v3",OLD2="spinwheels:v2",OLD="spinwheels:v1";
 var ICON_FS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 var nextId=0,fresh=false,groups=[],storeOK=true;
@@ -172,12 +180,13 @@ if(!wheels.length)wheels=defaults();
 if(fresh)groups=defGroups();
 var root=document.getElementById("wheels");
 
-var PALS=[[85,52],[75,56],[90,46],[70,50],[80,42]];
+var PALS=[[72,40],[66,46],[78,34],[62,42],[70,48]],LV=[0,6,-4];
 function gcd(a,b){return b?gcd(b,a%b):a}
 function stepK(n){var best=1,bd=9;for(var k=1;k<n;k++){if(gcd(k,n)!==1)continue;var d=Math.abs(k/n-.382);if(d<bd){bd=d;best=k}}return best}
 function sliceColor(w,i,n){
-  var k=n>1?stepK(n):1,pos=(i*k)%n,hue=((w.id*47)%360+pos*360/n)%360,pl=PALS[w.id%PALS.length];
-  return "hsl("+hue.toFixed(1)+","+pl[0]+"%,"+pl[1]+"%)";
+  var k=n>1?stepK(n):1,pos=(i*k)%n,span=140,pl=PALS[w.id%PALS.length];
+  var hue=150+(((w.id*37)%span)+pos*span/n)%span;
+  return "hsl("+hue.toFixed(1)+","+pl[0]+"%,"+(pl[1]+LV[i%3])+"%)";
 }
 function total(w){return w.items.reduce(function(s,i){return s+Math.max(0,+i.p||0)},0)}
 function fmt(p){return String(Math.round(p*10)/10)}
@@ -186,7 +195,7 @@ function draw(w){
   var c=w.canvas,x=c.getContext("2d"),S=c.width,u=S/600,r=S/2,tot=total(w),n=w.items.length;
   x.clearRect(0,0,S,S);
   if(tot<=0){
-    x.beginPath();x.arc(r,r,r-4,0,7);x.fillStyle="#d9d4ee";x.fill();
+    x.beginPath();x.arc(r,r,r-4,0,7);x.fillStyle="#d3dff5";x.fill();
   }else{
     var acc=0;
     w.items.forEach(function(it,i){
@@ -205,7 +214,15 @@ function draw(w){
       x.fillText(t,r-34*u,0);x.restore();
     });
   }
-  x.lineWidth=6*u;x.strokeStyle="#2b2250";x.beginPath();x.arc(r,r,r-3*u,0,7);x.stroke();
+  if(tot>0){
+    var ac=0;
+    w.items.forEach(function(it){
+      var p=Math.max(0,+it.p||0);if(!p)return;
+      var a=-Math.PI/2+ac/tot*2*Math.PI;ac+=p;
+      x.beginPath();x.arc(r+Math.cos(a)*(r-18*u),r+Math.sin(a)*(r-18*u),5*u,0,7);x.fillStyle="#fff";x.fill();
+    });
+  }
+  x.lineWidth=6*u;x.strokeStyle="#1e2a5a";x.beginPath();x.arc(r,r,r-3*u,0,7);x.stroke();
 }
 
 function pick(w){return pickAt(w,w.rot)}
@@ -295,24 +312,40 @@ function rebalance(w){
   if(s<=0){even(w);return}
   w.items.forEach(function(i){i.p=i.p/s*100});
 }
+function addChoice(w){
+  var n=w.items.length;if(n>=24)return;
+  var sm=total(w),np=100/(n+1);
+  if(sm>0){var f=(100-np)/sm;w.items.forEach(function(i){i.p*=f})}
+  w.items.push({t:"Choice "+(n+1),p:np});
+  if(sm<=0)even(w);
+  rows(w);draw(w);save();w.out.textContent="Ready!";
+  var nm=w.rowsBox.querySelectorAll(".nm");nm[nm.length-1].focus();nm[nm.length-1].select();
+}
 function rows(w){
-  var box=w.rowsBox;box.innerHTML="";
+  var box=w.rowsBox,n=w.items.length;box.innerHTML="";
+  w.sum.textContent="Edit choices ("+n+")";
   w.items.forEach(function(it,i){
     var r=document.createElement("div");r.className="row";
-    r.innerHTML='<span class="sw"></span><input class="nm" maxlength="24" aria-label="Choice name"><input class="pc" type="number" min="0" max="100" step="any" inputmode="decimal" aria-label="Percent"><span class="u">%</span><button class="x" aria-label="Remove choice">✕</button>';
-    var nm=r.querySelector(".nm"),pc=r.querySelector(".pc");
-    r.querySelector(".sw").style.background=sliceColor(w,i,w.items.length);
-    nm.value=it.t;pc.value=fmt(it.p);
+    r.innerHTML='<span class="sw"></span><input class="nm" maxlength="24" placeholder="Choice name" aria-label="Choice name"><span class="mv"><button type="button" class="x up" aria-label="Move up">↑</button><button type="button" class="x dn" aria-label="Move down">↓</button><button type="button" class="x rm" aria-label="Remove choice">✕</button></span><input class="rg" type="range" min="0" max="100" step="1" aria-label="Percent slider"><span class="pcw"><input class="pc" type="number" min="0" max="100" step="any" inputmode="decimal" aria-label="Percent"><span class="u">%</span></span>';
+    var nm=r.querySelector(".nm"),pc=r.querySelector(".pc"),rg=r.querySelector(".rg"),up=r.querySelector(".up"),dn=r.querySelector(".dn");
+    r.querySelector(".sw").style.background=sliceColor(w,i,n);
+    nm.value=it.t;pc.value=fmt(it.p);rg.value=Math.min(100,it.p);
+    up.disabled=i===0;dn.disabled=i===n-1;
+    function setP(v){it.p=Math.max(0,v);draw(w);updTot(w);save()}
     nm.oninput=function(){it.t=nm.value;draw(w);save()};
-    pc.oninput=function(){it.p=Math.max(0,parseFloat(pc.value)||0);draw(w);updTot(w);save()};
-    r.querySelector(".x").onclick=function(){
+    nm.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();addChoice(w)}};
+    pc.oninput=function(){var v=parseFloat(pc.value)||0;rg.value=Math.min(100,v);setP(v)};
+    rg.oninput=function(){var v=+rg.value;pc.value=fmt(v);setP(v)};
+    function swap(a){var t=w.items[i];w.items[i]=w.items[i+a];w.items[i+a]=t;rows(w);draw(w);save()}
+    up.onclick=function(){swap(-1)};
+    dn.onclick=function(){swap(1)};
+    r.querySelector(".rm").onclick=function(){
       w.items.splice(i,1);rebalance(w);rows(w);draw(w);save();w.out.textContent="Ready!";
     };
     box.appendChild(r);
   });
   updTot(w);
 }
-
 function updEmpty(){document.getElementById("wempty").hidden=wheels.length>0}
 function twoTap(b,label,fn){
   var t=null;
@@ -422,12 +455,12 @@ function build(w){
   var card=document.createElement("section");card.className="card";
   card.innerHTML=
    '<div class="top"><input class="title" aria-label="Wheel name" maxlength="30"><button class="ib fsb" title="Full screen"></button><button class="ib del" aria-label="Remove wheel" title="Remove wheel">✕</button></div>'+
-   '<div class="stage"><svg class="pin" viewBox="0 0 30 36"><path d="M15 36 3 10a13 13 0 1 1 24 0z" fill="#2b2250"/><circle cx="15" cy="12" r="5" fill="#fff"/></svg><canvas width="900" height="900"></canvas><div class="hub"></div></div>'+
+   '<div class="stage"><svg class="pin" viewBox="0 0 30 36"><path d="M15 36 3 10a13 13 0 1 1 24 0z" fill="#1e2a5a"/><circle cx="15" cy="12" r="5" fill="#fff"/></svg><canvas width="900" height="900"></canvas><div class="hub"></div></div>'+
    '<div class="result" aria-live="polite">Ready!</div>'+
    '<button class="main spin">Spin</button>'+
-   '<details><summary>Edit choices and percentages</summary><div class="rows"></div><div class="tools"><button class="addc">Add choice</button><button class="even">Even split</button><span class="tot"></span></div></details>';
+   '<details><summary>Edit choices and percentages</summary><div class="rows"></div><div class="tools"><button class="addc">Add choice</button><button class="even">Even split</button><button class="bal">Make 100%</button><span class="tot"></span></div></details>';
   w.card=card;w.canvas=card.querySelector("canvas");w.out=card.querySelector(".result");w.btn=card.querySelector(".spin");
-  w.rowsBox=card.querySelector(".rows");w.totEl=card.querySelector(".tot");w.fsBtn=card.querySelector(".fsb");w.stage=card.querySelector(".stage");w.out.textContent=w.last||"Ready!";w.pin=card.querySelector(".pin");
+  w.rowsBox=card.querySelector(".rows");w.sum=card.querySelector("summary");w.totEl=card.querySelector(".tot");w.fsBtn=card.querySelector(".fsb");w.stage=card.querySelector(".stage");w.out.textContent=w.last||"Ready!";w.pin=card.querySelector(".pin");
   var ti=card.querySelector(".title");
   ti.value=w.title;
   ti.oninput=function(){w.title=ti.value;save();renderGroups()};
@@ -438,15 +471,8 @@ function build(w){
       leaveFS(w);try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
     }else enterFS(w);
   };
-  card.querySelector(".addc").onclick=function(){
-    var n=w.items.length;if(n>=24)return;
-    var s=total(w),np=100/(n+1);
-    if(s>0){var f=(100-np)/s;w.items.forEach(function(i){i.p*=f})}
-    w.items.push({t:"Choice "+(n+1),p:np});
-    if(s<=0)even(w);
-    rows(w);draw(w);save();w.out.textContent="Ready!";
-    var nm=w.rowsBox.querySelectorAll(".nm");nm[nm.length-1].focus();nm[nm.length-1].select();
-  };
+  card.querySelector(".addc").onclick=function(){addChoice(w)};
+  card.querySelector(".bal").onclick=function(){if(w.items.length){rebalance(w);rows(w);draw(w);save()}};
   card.querySelector(".even").onclick=function(){if(w.items.length){even(w);rows(w);draw(w);save()}};
   w.btn.onclick=function(){if(!playing)spin(w)};
   w.canvas.onclick=function(){if(!playing)spin(w)};
