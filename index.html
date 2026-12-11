@@ -172,6 +172,13 @@ if(!wheels.length)wheels=defaults();
 if(fresh)groups=defGroups();
 var root=document.getElementById("wheels");
 
+var PALS=[[85,52],[75,56],[90,46],[70,50],[80,42]];
+function gcd(a,b){return b?gcd(b,a%b):a}
+function stepK(n){var best=1,bd=9;for(var k=1;k<n;k++){if(gcd(k,n)!==1)continue;var d=Math.abs(k/n-.382);if(d<bd){bd=d;best=k}}return best}
+function sliceColor(w,i,n){
+  var k=n>1?stepK(n):1,pos=(i*k)%n,hue=((w.id*47)%360+pos*360/n)%360,pl=PALS[w.id%PALS.length];
+  return "hsl("+hue.toFixed(1)+","+pl[0]+"%,"+pl[1]+"%)";
+}
 function total(w){return w.items.reduce(function(s,i){return s+Math.max(0,+i.p||0)},0)}
 function fmt(p){return String(Math.round(p*10)/10)}
 
@@ -186,7 +193,7 @@ function draw(w){
       var p=Math.max(0,+it.p||0);if(!p)return;
       var seg=p/tot*2*Math.PI,a=-Math.PI/2+acc/tot*2*Math.PI;acc+=p;
       x.beginPath();x.moveTo(r,r);x.arc(r,r,r-4,a,a+seg);x.closePath();
-      x.fillStyle=COLORS[i%COLORS.length];x.fill();
+      x.fillStyle=sliceColor(w,i,n);x.fill();
       x.lineWidth=3*u;x.strokeStyle="#fff";x.stroke();
       var fs=Math.min(Math.max(18,Math.min(38,260/Math.sqrt(n)/1.4))*u,seg*r*0.5);
       if(fs<9*u||!it.t)return;
@@ -294,7 +301,7 @@ function rows(w){
     var r=document.createElement("div");r.className="row";
     r.innerHTML='<span class="sw"></span><input class="nm" maxlength="24" aria-label="Choice name"><input class="pc" type="number" min="0" max="100" step="any" inputmode="decimal" aria-label="Percent"><span class="u">%</span><button class="x" aria-label="Remove choice">✕</button>';
     var nm=r.querySelector(".nm"),pc=r.querySelector(".pc");
-    r.querySelector(".sw").style.background=COLORS[i%COLORS.length];
+    r.querySelector(".sw").style.background=sliceColor(w,i,w.items.length);
     nm.value=it.t;pc.value=fmt(it.p);
     nm.oninput=function(){it.t=nm.value;draw(w);save()};
     pc.oninput=function(){it.p=Math.max(0,parseFloat(pc.value)||0);draw(w);updTot(w);save()};
